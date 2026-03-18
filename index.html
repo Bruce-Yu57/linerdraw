@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>二元一次方程式畫圖練習</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6e3;
+    --paper: #fffef9;
+    --ink: #1a2744;
+    --ink-light: #3a4f6e;
+    --accent: #e84040;
+    --point-a: #e84040;
+    --point-b: #3b6ef8;
+    --line-color: #6c3fe8;
+    --gold: #f0b429;
+    --shadow: rgba(26,39,68,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--cream);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, #e8e0cc 27px, #e8e0cc 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, #e8e0cc 27px, #e8e0cc 28px);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 20px;
+    background: rgba(255,254,249,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid #e8e0cc;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  .title { font-size: 19px; font-weight: 900; color: var(--ink); }
+  .title span { color: var(--accent); }
+  .score-board {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 13px;
+    padding: 6px 15px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .score-board .score-num { font-size: 20px; color: var(--gold); font-weight: 900; }
+
+  /* ── Two-column body ── */
+  .page-body {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  /* Left 60% */
+  .left-panel {
+    flex: 3;
+    padding: 16px 14px 24px 18px;
+    overflow-y: auto;
+    min-width: 0;
+  }
+
+  /* Right 40% — scratch pad */
+  .right-panel {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    background: #fffdf5;
+    border-left: 2px solid #ddd4b8;
+    min-height: 0;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--paper);
+    border-radius: 17px;
+    box-shadow: 0 4px 22px var(--shadow);
+    padding: 18px 16px;
+    border: 1.5px solid #e8e0cc;
+  }
+
+  .eq-label {
+    font-size: 12px; font-weight: 700; color: var(--ink-light);
+    letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .equation-box {
+    background: linear-gradient(135deg, #1a2744, #2d3f6e);
+    border-radius: 13px; padding: 15px 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .equation-text {
+    font-size: 29px; font-weight: 900; color: #fff;
+    letter-spacing: 1px; font-family: 'Kalam', cursive;
+  }
+
+  .step-label {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 700; color: var(--ink-light);
+    margin-bottom: 11px;
+  }
+  .step-badge {
+    background: var(--accent); color: #fff;
+    border-radius: 20px; padding: 2px 9px; font-size: 11px;
+  }
+
+  /* Table */
+  .coord-table {
+    width: 100%; border-collapse: collapse;
+    margin-bottom: 13px; font-size: 17px;
+  }
+  .coord-table td {
+    border: 2px solid var(--ink);
+    text-align: center; padding: 0; height: 50px;
+  }
+  .coord-table .var-cell {
+    background: var(--ink); color: #fff;
+    font-weight: 900; font-size: 20px; width: 44px;
+    font-family: 'Kalam', cursive;
+  }
+  .coord-table .header-cell {
+    background: #eef3fb; font-weight: 700;
+    font-size: 12px; color: var(--ink-light); height: 33px;
+  }
+  .coord-table .input-cell { padding: 3px; background: #fff; }
+  .coord-table input[type="number"] {
+    width: 100%; height: 100%; border: none; outline: none;
+    text-align: center; font-size: 22px; font-weight: 700;
+    font-family: 'Kalam', cursive; color: var(--ink);
+    background: transparent; -moz-appearance: textfield; padding: 0;
+  }
+  .coord-table input[type="number"]::-webkit-inner-spin-button,
+  .coord-table input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .coord-table input[type="number"]:focus { background: #fff8e1; }
+
+  .point-label {
+    font-weight: 900; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .dot-a { width:11px; height:11px; border-radius:50%; background:var(--point-a); display:inline-block; }
+  .dot-b { width:11px; height:11px; border-radius:50%; background:var(--point-b); display:inline-block; }
+
+  .hint-row { display:flex; gap:9px; margin-bottom:13px; flex-wrap:wrap; }
+  .hint-chip {
+    font-size:11px; padding:4px 10px; border-radius:20px;
+    background:#eef3fb; color:var(--ink-light); font-weight:500; border:1px solid #c5d8f0;
+  }
+  .hint-chip.ok  { background:#e6f9ef; color:#1a8a52; border-color:#a8e6c5; }
+  .hint-chip.err { background:#ffeaea; color:#c0392b; border-color:#f5b7b1; }
+
+  /* Graph */
+  .graph-wrapper { display:flex; justify-content:center; margin-bottom:13px; }
+  #graphCanvas {
+    border-radius:10px;
+    box-shadow:0 2px 12px rgba(26,39,68,0.1);
+    touch-action:none;
+    width: 260px; height: 260px;
+  }
+
+  /* Buttons */
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:7px; border:none; border-radius:12px;
+    font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:15px;
+    cursor:pointer; padding:12px 18px;
+    transition:transform .12s, opacity .12s;
+    -webkit-tap-highlight-color:transparent;
+    min-height:48px; width:100%;
+  }
+  .btn:active { transform:scale(0.96); }
+  .btn-draw {
+    background:linear-gradient(135deg,var(--line-color),#8b5cf6);
+    color:#fff; box-shadow:0 4px 15px rgba(108,63,232,.35);
+    margin-bottom:9px;
+  }
+  .btn-draw:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+  .btn-next {
+    background:linear-gradient(135deg,var(--ink),#2d3f6e);
+    color:#fff; box-shadow:0 4px 15px rgba(26,39,68,.3);
+  }
+
+  /* Result */
+  .result-banner {
+    border-radius:13px; padding:13px 15px; margin-bottom:11px;
+    display:none; align-items:center; gap:11px;
+    font-size:13px; font-weight:700;
+  }
+  .result-banner.correct { background:linear-gradient(135deg,#e6f9ef,#d0f5e4); border:2px solid #2db87a; color:#145c3a; }
+  .result-banner.wrong   { background:linear-gradient(135deg,#ffeaea,#ffd6d6); border:2px solid var(--accent); color:#8b1a1a; }
+  .result-banner.show { display:flex; }
+  .result-icon { font-size:24px; }
+  .result-msg  { flex:1; line-height:1.4; }
+  .result-points {
+    background:var(--gold); color:var(--ink);
+    border-radius:9px; padding:3px 9px; font-size:13px; white-space:nowrap;
+  }
+
+  /* ══════════════════════════════════
+     SCRATCH PAD
+  ══════════════════════════════════ */
+  .scratch-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px 8px;
+    border-bottom: 1.5px solid #ddd4b8;
+    background: #faf5e8;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .scratch-title {
+    font-size: 13px; font-weight: 900;
+    color: var(--ink-light);
+    display: flex; align-items: center; gap: 5px;
+    white-space: nowrap;
+  }
+
+  .scratch-tools {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+
+  .color-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform .12s, border-color .12s;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+  .color-btn:active { transform: scale(.88); }
+  .color-btn.active { border-color: #555; transform: scale(1.18); }
+
+  .tool-sep { width:1px; height:20px; background:#ccc4aa; flex-shrink:0; }
+
+  .scratch-btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:3px;
+    background:#fff; border:1.5px solid #d4c8aa; border-radius:8px;
+    padding:4px 9px; font-size:11px; font-weight:700; color:var(--ink-light);
+    cursor:pointer; font-family:'Noto Sans TC',sans-serif;
+    -webkit-tap-highlight-color:transparent; white-space:nowrap;
+  }
+  .scratch-btn:active { background:#f0e8d0; }
+  .scratch-btn.eraser-on { background:#ffe8d0; border-color:#e0a080; color:#a04010; }
+
+  .line-btn {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px;
+    background:#fff; border:1.5px solid #d4c8aa; border-radius:7px;
+    cursor:pointer; font-size:10px; font-weight:700;
+    color:var(--ink-light); font-family:'Noto Sans TC',sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .line-btn:active { background:#f0e8d0; }
+  .line-btn.active { background:#e0d8c4; border-color:#a09070; }
+
+  /* Ruled canvas area */
+  .scratch-body {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px, transparent 39px,
+        #e2d8c4 39px, #e2d8c4 40px
+      );
+    background-position: 0 18px;
+  }
+
+  /* Red margin line */
+  .scratch-body::before {
+    content: '';
+    position: absolute;
+    left: 46px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: rgba(220, 80, 80, 0.35);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #scratchCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+    z-index: 2;
+  }
+
+  /* Confetti */
+  @keyframes floatUp {
+    0%   { transform:translateY(0) rotate(0deg); opacity:1; }
+    100% { transform:translateY(-160px) rotate(360deg); opacity:0; }
+  }
+  .confetti-dot {
+    position:fixed; width:10px; height:10px; border-radius:2px;
+    pointer-events:none; animation:floatUp 1.2s ease-out forwards;
+  }
+
+  /* Mobile fallback: stack */
+  @media (max-width: 660px) {
+    .page-body { flex-direction: column; }
+    .right-panel {
+      border-left: none;
+      border-top: 2px solid #ddd4b8;
+      min-height: 320px;
+      flex: none;
+      height: 340px;
+    }
+    .left-panel { padding: 14px 12px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Top bar ── -->
+<div class="topbar">
+  <div class="title">二元一次方程式 <span>畫圖練習</span></div>
+  <div class="score-board">🏆 <span class="score-num" id="scoreDisplay">0</span> 分</div>
+</div>
+
+<!-- ── Two-column layout ── -->
+<div class="page-body">
+
+  <!-- LEFT: main content -->
+  <div class="left-panel">
+    <div class="card">
+
+      <div class="eq-label">📐 本題方程式</div>
+      <div class="equation-box">
+        <div class="equation-text" id="equationDisplay">3x + 2y = 6</div>
+      </div>
+
+      <div class="step-label">
+        <span class="step-badge">步驟 1</span>
+        找出兩個符合方程式的點座標
+      </div>
+
+      <table class="coord-table">
+        <thead>
+          <tr>
+            <td style="border:none;background:transparent;"></td>
+            <td class="header-cell">
+              <div class="point-label"><span class="dot-a"></span> 第一個點 A</div>
+            </td>
+            <td class="header-cell">
+              <div class="point-label"><span class="dot-b"></span> 第二個點 B</div>
+            </td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="var-cell">x</td>
+            <td class="input-cell"><input type="number" id="x1" placeholder="?" inputmode="numeric" autocomplete="off"></td>
+            <td class="input-cell"><input type="number" id="x2" placeholder="?" inputmode="numeric" autocomplete="off"></td>
+          </tr>
+          <tr>
+            <td class="var-cell">y</td>
+            <td class="input-cell"><input type="number" id="y1" placeholder="?" inputmode="numeric" autocomplete="off"></td>
+            <td class="input-cell"><input type="number" id="y2" placeholder="?" inputmode="numeric" autocomplete="off"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="hint-row">
+        <span class="hint-chip" id="hint1">點 A：尚未輸入</span>
+        <span class="hint-chip" id="hint2">點 B：尚未輸入</span>
+      </div>
+
+      <div class="step-label">
+        <span class="step-badge">步驟 2</span>
+        確認座標點後，按下畫直線
+      </div>
+
+      <div class="graph-wrapper">
+        <canvas id="graphCanvas" width="260" height="260"></canvas>
+      </div>
+
+      <button class="btn btn-draw" id="drawBtn" disabled onclick="drawLine()">✏️ 畫出直線</button>
+
+      <div class="result-banner" id="resultBanner">
+        <div class="result-icon" id="resultIcon">✅</div>
+        <div class="result-msg" id="resultMsg">答對了！</div>
+        <div class="result-points" id="resultPoints" style="display:none">+10 分</div>
+      </div>
+
+      <button class="btn btn-next" onclick="nextQuestion()">🔄 下一題</button>
+
+    </div>
+  </div>
+
+  <!-- RIGHT: scratch pad -->
+  <div class="right-panel">
+
+    <div class="scratch-header">
+      <div class="scratch-title">✏️ 計算草稿區</div>
+      <div class="scratch-tools">
+        <!-- Pen colors -->
+        <button class="color-btn active" data-color="#1a2744" style="background:#1a2744;" onclick="setColor(this)" title="黑色"></button>
+        <button class="color-btn" data-color="#c0392b" style="background:#c0392b;" onclick="setColor(this)" title="紅色"></button>
+        <button class="color-btn" data-color="#2563eb" style="background:#2563eb;" onclick="setColor(this)" title="藍色"></button>
+        <button class="color-btn" data-color="#16a34a" style="background:#16a34a;" onclick="setColor(this)" title="綠色"></button>
+
+        <div class="tool-sep"></div>
+
+        <!-- Line width -->
+        <button class="line-btn active" id="thinBtn" onclick="setWidth(2,this)" title="細筆">細</button>
+        <button class="line-btn" id="thickBtn" onclick="setWidth(5,this)" title="粗筆">粗</button>
+
+        <div class="tool-sep"></div>
+
+        <!-- Eraser & Clear -->
+        <button class="scratch-btn" id="eraserBtn" onclick="toggleEraser()">🧹 橡皮</button>
+        <button class="scratch-btn" onclick="clearScratch()">🗑️ 清除</button>
+      </div>
+    </div>
+
+    <div class="scratch-body" id="scratchBody">
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+
+  </div>
+
+</div><!-- /page-body -->
+
+<script>
+/* =========================================================
+   EQUATION LOGIC
+========================================================= */
+let eq = { a:1, b:1, c:2 };
+let score = 0;
+let firstAttempt = true;
+let lineDrawn = false;
+const GSIZE = 260;
+const RANGE = 10;
+
+function randInt(lo, hi){ return Math.floor(Math.random()*(hi-lo+1))+lo; }
+
+function generateEq(){
+  let a,b,c;
+  do{ a=randInt(-2,2); b=randInt(-2,2); } while(a===0&&b===0);
+  c=randInt(-10,10);
+  return {a,b,c};
+}
+
+function fmtEq(a,b,c){
+  let p=[];
+  if(a===1)p.push('x'); else if(a===-1)p.push('-x'); else if(a!==0)p.push(a+'x');
+  if(b!==0){
+    if(p.length===0){
+      if(b===1)p.push('y'); else if(b===-1)p.push('-y'); else p.push(b+'y');
+    } else {
+      if(b===1)p.push('+ y'); else if(b===-1)p.push('- y');
+      else if(b>0)p.push('+ '+b+'y'); else p.push('- '+Math.abs(b)+'y');
+    }
+  }
+  if(p.length===0)p.push('0');
+  return p.join(' ')+' = '+c;
+}
+
+/* =========================================================
+   GRAPH CANVAS
+========================================================= */
+function gc(){ return document.getElementById('graphCanvas'); }
+function gx(){ return gc().getContext('2d'); }
+
+function toCv(x,y){
+  const half = GSIZE/2;
+  const pad  = 22;
+  return [ half + (x/RANGE)*(half-pad), half - (y/RANGE)*(half-pad) ];
+}
+
+function drawGrid(){
+  const ctx=gx(), s=GSIZE;
+  ctx.clearRect(0,0,s,s);
+  ctx.fillStyle='#f8fbff'; ctx.fillRect(0,0,s,s);
+  const [ox,oy]=toCv(0,0);
+
+  ctx.strokeStyle='#dce8f5'; ctx.lineWidth=1;
+  for(let i=-RANGE;i<=RANGE;i++){
+    const [cx]=toCv(i,0); const [,cy]=toCv(0,i);
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(s,cy); ctx.stroke();
+  }
+  ctx.strokeStyle='#b8d0ea'; ctx.lineWidth=1.4;
+  for(let i=-RANGE;i<=RANGE;i+=5){
+    const [cx]=toCv(i,0); const [,cy]=toCv(0,i);
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(s,cy); ctx.stroke();
+  }
+  ctx.strokeStyle='#1a2744'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(s,oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,0); ctx.lineTo(ox,s); ctx.stroke();
+
+  ctx.fillStyle='#1a2744';
+  ctx.beginPath(); ctx.moveTo(s-4,oy); ctx.lineTo(s-12,oy-5); ctx.lineTo(s-12,oy+5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ox,4);  ctx.lineTo(ox-5,12);   ctx.lineTo(ox+5,12);   ctx.fill();
+
+  ctx.font='bold 12px Noto Sans TC'; ctx.fillStyle='#1a2744';
+  ctx.fillText('x',s-11,oy-7); ctx.fillText('y',ox+6,12); ctx.fillText('O',ox+4,oy+14);
+
+  ctx.font='10px Noto Sans TC'; ctx.fillStyle='#5a7090';
+  for(let v=-RANGE;v<=RANGE;v+=5){
+    if(!v) continue;
+    const [cx]=toCv(v,0); const [,cy]=toCv(0,v);
+    ctx.fillText(v, cx-6, oy+13); ctx.fillText(v, ox+4, cy+4);
+  }
+}
+
+function drawPt(x,y,color,lbl){
+  const ctx=gx(); const [cx,cy]=toCv(x,y);
+  ctx.beginPath(); ctx.arc(cx,cy,6,0,Math.PI*2);
+  ctx.fillStyle=color; ctx.fill();
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle=color; ctx.font='bold 11px Noto Sans TC';
+  ctx.fillText(lbl+'('+x+','+y+')', cx+8, cy-7);
+}
+
+function drawEqLine(a,b,c){
+  const ctx=gx(); let pts=[];
+  if(b!==0){
+    pts.push(toCv(-RANGE,(c-a*(-RANGE))/b));
+    pts.push(toCv( RANGE,(c-a*  RANGE )/b));
+  } else {
+    const xv=c/a;
+    pts.push(toCv(xv,-RANGE)); pts.push(toCv(xv,RANGE));
+  }
+  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); ctx.lineTo(pts[1][0],pts[1][1]);
+  ctx.strokeStyle='#6c3fe8'; ctx.lineWidth=3; ctx.setLineDash([]); ctx.stroke();
+}
+
+function redrawAll(withLine){
+  drawGrid();
+  const x1=parseFloat(document.getElementById('x1').value);
+  const y1=parseFloat(document.getElementById('y1').value);
+  const x2=parseFloat(document.getElementById('x2').value);
+  const y2=parseFloat(document.getElementById('y2').value);
+  if(!isNaN(x1)&&!isNaN(y1)) drawPt(x1,y1,'#e84040','A');
+  if(!isNaN(x2)&&!isNaN(y2)) drawPt(x2,y2,'#3b6ef8','B');
+  if(withLine) drawEqLine(eq.a,eq.b,eq.c);
+}
+
+/* =========================================================
+   HINTS & VALIDATION
+========================================================= */
+function chkPt(x,y){ return isNaN(x)||isNaN(y) ? null : eq.a*x+eq.b*y===eq.c; }
+
+function updateHints(){
+  const x1=parseFloat(document.getElementById('x1').value);
+  const y1=parseFloat(document.getElementById('y1').value);
+  const x2=parseFloat(document.getElementById('x2').value);
+  const y2=parseFloat(document.getElementById('y2').value);
+  const h1=document.getElementById('hint1'), h2=document.getElementById('hint2');
+  const p1=!isNaN(x1)&&!isNaN(y1), p2=!isNaN(x2)&&!isNaN(y2);
+
+  if(!p1){ h1.textContent='點 A：尚未輸入'; h1.className='hint-chip'; }
+  else{ const ok=chkPt(x1,y1); h1.textContent=ok?`點 A(${x1},${y1})：符合 ✓`:`點 A(${x1},${y1})：不符合 ✗`; h1.className='hint-chip '+(ok?'ok':'err'); }
+
+  if(!p2){ h2.textContent='點 B：尚未輸入'; h2.className='hint-chip'; }
+  else{ const ok=chkPt(x2,y2); h2.textContent=ok?`點 B(${x2},${y2})：符合 ✓`:`點 B(${x2},${y2})：不符合 ✗`; h2.className='hint-chip '+(ok?'ok':'err'); }
+
+  document.getElementById('drawBtn').disabled=!(p1&&p2&&!(x1===x2&&y1===y2));
+  redrawAll(lineDrawn);
+}
+
+/* =========================================================
+   DRAW LINE / GRADE
+========================================================= */
+function drawLine(){
+  if(lineDrawn) return;
+  const x1=parseFloat(document.getElementById('x1').value);
+  const y1=parseFloat(document.getElementById('y1').value);
+  const x2=parseFloat(document.getElementById('x2').value);
+  const y2=parseFloat(document.getElementById('y2').value);
+  const p1ok=chkPt(x1,y1), p2ok=chkPt(x2,y2), notSame=!(x1===x2&&y1===y2);
+  lineDrawn=true; redrawAll(true);
+
+  const banner=document.getElementById('resultBanner');
+  const icon=document.getElementById('resultIcon');
+  const msg=document.getElementById('resultMsg');
+  const pts=document.getElementById('resultPoints');
+
+  if(p1ok&&p2ok&&notSame){
+    banner.className='result-banner correct show'; icon.textContent='🎉';
+    if(firstAttempt){
+      score+=10; document.getElementById('scoreDisplay').textContent=score;
+      msg.innerHTML='太棒了！兩個點都正確，直線畫對了！';
+      pts.style.display='inline-block'; pts.textContent='+10 分';
+      spawnConfetti();
+    } else {
+      msg.innerHTML='直線畫對了！（本題已使用提示，不加分）';
+      pts.style.display='none';
+    }
+    firstAttempt=false; document.getElementById('drawBtn').disabled=true;
+  } else {
+    banner.className='result-banner wrong show'; icon.textContent='❌';
+    let reason='';
+    if(!p1ok&&!p2ok) reason='兩個點都不符合方程式';
+    else if(!p1ok) reason='點 A 不符合方程式';
+    else if(!p2ok) reason='點 B 不符合方程式';
+    else if(!notSame) reason='兩個點不能相同';
+    msg.innerHTML=`答案有誤（${reason}），請修改後再試。`;
+    pts.style.display='none'; firstAttempt=false; lineDrawn=false;
+    setTimeout(()=>redrawAll(false), 600);
+  }
+}
+
+/* =========================================================
+   NEXT QUESTION
+========================================================= */
+function nextQuestion(){
+  eq=generateEq();
+  document.getElementById('equationDisplay').textContent=fmtEq(eq.a,eq.b,eq.c);
+  ['x1','y1','x2','y2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('hint1').textContent='點 A：尚未輸入'; document.getElementById('hint1').className='hint-chip';
+  document.getElementById('hint2').textContent='點 B：尚未輸入'; document.getElementById('hint2').className='hint-chip';
+  document.getElementById('drawBtn').disabled=true;
+  document.getElementById('resultBanner').className='result-banner';
+  firstAttempt=true; lineDrawn=false; drawGrid();
+}
+
+/* =========================================================
+   CONFETTI
+========================================================= */
+function spawnConfetti(){
+  const colors=['#e84040','#3b6ef8','#f0b429','#2db87a','#6c3fe8','#f5a623'];
+  const btn=document.getElementById('drawBtn'), rect=btn.getBoundingClientRect();
+  for(let i=0;i<22;i++){
+    const el=document.createElement('div'); el.className='confetti-dot';
+    el.style.left=(rect.left+Math.random()*rect.width)+'px';
+    el.style.top=(rect.top+window.scrollY)+'px';
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDelay=(Math.random()*.4)+'s';
+    el.style.transform=`rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el); setTimeout(()=>el.remove(),1600);
+  }
+}
+
+/* =========================================================
+   SCRATCH PAD
+========================================================= */
+const sp = { drawing:false, color:'#1a2744', width:2, eraser:false, lx:0, ly:0 };
+
+function initScratch(){
+  const body   = document.getElementById('scratchBody');
+  const canvas = document.getElementById('scratchCanvas');
+
+  function resize(){
+    // preserve drawing
+    const tmp=document.createElement('canvas');
+    tmp.width=canvas.width; tmp.height=canvas.height;
+    tmp.getContext('2d').drawImage(canvas,0,0);
+    canvas.width=body.clientWidth; canvas.height=body.clientHeight;
+    canvas.getContext('2d').drawImage(tmp,0,0);
+  }
+
+  // initial size
+  canvas.width  = body.clientWidth  || 400;
+  canvas.height = body.clientHeight || 600;
+
+  const ro = new ResizeObserver(()=>resize());
+  ro.observe(body);
+
+  function pos(e){
+    const r=canvas.getBoundingClientRect();
+    const sx=canvas.width/r.width, sy=canvas.height/r.height;
+    const src=e.touches ? e.touches[0] : e;
+    return [(src.clientX-r.left)*sx, (src.clientY-r.top)*sy];
+  }
+
+  function start(e){
+    e.preventDefault();
+    sp.drawing=true;
+    const [x,y]=pos(e); sp.lx=x; sp.ly=y;
+    // dot on tap
+    const ctx=canvas.getContext('2d');
+    ctx.beginPath();
+    ctx.arc(x,y, sp.eraser?14:sp.width*.6, 0, Math.PI*2);
+    ctx.fillStyle=sp.eraser?'rgba(0,0,0,0)':'transparent';
+    if(sp.eraser){ ctx.globalCompositeOperation='destination-out'; ctx.fill(); ctx.globalCompositeOperation='source-over'; }
+    else { ctx.fillStyle=sp.color; ctx.fill(); }
+  }
+
+  function move(e){
+    if(!sp.drawing) return; e.preventDefault();
+    const [x,y]=pos(e);
+    const ctx=canvas.getContext('2d');
+    ctx.beginPath(); ctx.moveTo(sp.lx,sp.ly); ctx.lineTo(x,y);
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    if(sp.eraser){
+      ctx.globalCompositeOperation='destination-out';
+      ctx.lineWidth=28; ctx.strokeStyle='rgba(0,0,0,1)'; ctx.stroke();
+      ctx.globalCompositeOperation='source-over';
+    } else {
+      ctx.strokeStyle=sp.color; ctx.lineWidth=sp.width; ctx.stroke();
+    }
+    sp.lx=x; sp.ly=y;
+  }
+
+  function end(e){ if(e)e.preventDefault(); sp.drawing=false; }
+
+  canvas.addEventListener('touchstart',  start, {passive:false});
+  canvas.addEventListener('touchmove',   move,  {passive:false});
+  canvas.addEventListener('touchend',    end,   {passive:false});
+  canvas.addEventListener('touchcancel', end,   {passive:false});
+  canvas.addEventListener('mousedown',   start);
+  canvas.addEventListener('mousemove',   move);
+  canvas.addEventListener('mouseup',     end);
+  canvas.addEventListener('mouseleave',  end);
+}
+
+function setColor(btn){
+  sp.color=btn.dataset.color; sp.eraser=false;
+  document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('eraserBtn').classList.remove('eraser-on');
+}
+
+function setWidth(w,btn){
+  sp.width=w;
+  document.querySelectorAll('.line-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleEraser(){
+  sp.eraser=!sp.eraser;
+  document.getElementById('eraserBtn').classList.toggle('eraser-on', sp.eraser);
+  if(sp.eraser) document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
+}
+
+function clearScratch(){
+  const c=document.getElementById('scratchCanvas');
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+  sp.eraser=false;
+  document.getElementById('eraserBtn').classList.remove('eraser-on');
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+['x1','y1','x2','y2'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateHints);
+});
+
+window.addEventListener('load', ()=>{
+  eq=generateEq();
+  document.getElementById('equationDisplay').textContent=fmtEq(eq.a,eq.b,eq.c);
+  drawGrid();
+  initScratch();
+});
+</script>
+</body>
+</html>
